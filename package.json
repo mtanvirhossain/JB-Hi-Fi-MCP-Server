@@ -1,0 +1,37 @@
+{
+  "name": "jb-release-ops-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Secure MCP server for daily release automation using Jira, Azure DevOps, GitHub, and Teams.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:mcp": "tsx src/index.ts",
+    "automation:post-ado-deploy": "tsx src/automation/postAdoDeploymentUpdate.ts",
+    "automation:post-github-merge-status": "tsx src/automation/postGithubMergeStatus.ts",
+    "automation:post-jira-readiness": "tsx src/automation/postJiraReleaseReadiness.ts",
+    "build": "tsup src/index.ts --format esm --out-dir dist --clean",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run build",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "start": "node dist/index.js",
+    "release": "standard-version",
+    "release:first": "standard-version --first-release"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "latest",
+    "dotenv": "^17.4.2",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "standard-version": "^9.5.0",
+    "tsup": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vitest": "^4.1.5"
+  }
+}

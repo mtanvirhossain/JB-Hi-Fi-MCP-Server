@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "jb-release-ops-mcp": {
+      "type": "stdio",
+      "command": "/Users/xxnutcasexx/.nvm/versions/node/v22.22.2/bin/node",
+      "args": ["/Users/xxnutcasexx/Documents/JB Hi-Fi Projects/dist/index.js"],
+      "cwd": "/Users/xxnutcasexx/Documents/JB Hi-Fi Projects",
+      "env": {
+        "NODE_ENV": "development",
+        "ALLOWED_HOSTS": "your-domain.atlassian.net,dev.azure.com,api.github.com"
+      }
+    }
+  }
+}

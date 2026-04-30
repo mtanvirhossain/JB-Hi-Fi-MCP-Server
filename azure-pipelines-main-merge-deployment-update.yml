@@ -1,0 +1,50 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    fetchDepth: 1
+
+  - task: NodeTool@0
+    displayName: Use Node.js 22
+    inputs:
+      versionSpec: 22.x
+
+  - script: npm ci
+    displayName: Install dependencies
+
+  - script: npm run automation:post-ado-deploy
+    displayName: Post ADO deployment update to Teams
+    env:
+      NODE_ENV: production
+      ENABLE_WRITE_ACTIONS: "true"
+      ALLOWED_HOSTS: $(ALLOWED_HOSTS)
+      ALLOW_INSECURE_HTTP: "false"
+      HTTP_TIMEOUT_MS: "15000"
+      HTTP_RETRY_COUNT: "2"
+      HTTP_RETRY_BASE_MS: "250"
+      CACHE_TTL_MS: "30000"
+      MAX_ITEMS_PER_REQUEST: "100"
+      ALLOW_BROAD_QUERIES: "false"
+      STARTUP_VALIDATE_CONNECTORS: "false"
+
+      ADO_ORG_URL: $(ADO_ORG_URL)
+      ADO_PROJECT: $(ADO_PROJECT)
+      ADO_PAT: $(ADO_PAT)
+
+      TEAMS_WEBHOOK_URL_DEV: $(TEAMS_WEBHOOK_URL_DEV)
+      TEAMS_WEBHOOK_URL_UAT: $(TEAMS_WEBHOOK_URL_UAT)
+      TEAMS_WEBHOOK_URL_PROD: $(TEAMS_WEBHOOK_URL_PROD)
+
+      ADO_RELEASE_DEFINITION_ID: $(ADO_RELEASE_DEFINITION_ID)
+      ADO_DEPLOYMENT_LIMIT: $(ADO_DEPLOYMENT_LIMIT)
+      ADO_DEPLOYMENT_ENVIRONMENTS: $(ADO_DEPLOYMENT_ENVIRONMENTS)
+      TEAMS_DEPLOYMENT_AUDIENCE: $(TEAMS_DEPLOYMENT_AUDIENCE)
+      TEAMS_DEPLOYMENT_TITLE: $(TEAMS_DEPLOYMENT_TITLE)

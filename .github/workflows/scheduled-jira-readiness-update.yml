@@ -1,0 +1,61 @@
+name: Jira Release Readiness Update
+
+on:
+  schedule:
+    - cron: '0 9,15 * * MON-FRI'
+  workflow_dispatch:
+
+jobs:
+  post-jira-readiness:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Post Jira release readiness to Teams
+        run: npm run automation:post-jira-readiness
+        env:
+          NODE_ENV: production
+          ENABLE_WRITE_ACTIONS: 'true'
+          ALLOWED_HOSTS: ${{ secrets.ALLOWED_HOSTS }}
+          ALLOW_INSECURE_HTTP: 'false'
+          HTTP_TIMEOUT_MS: '15000'
+          HTTP_RETRY_COUNT: '2'
+          HTTP_RETRY_BASE_MS: '250'
+          CACHE_TTL_MS: '30000'
+          MAX_ITEMS_PER_REQUEST: '100'
+          ALLOW_BROAD_QUERIES: 'false'
+          STARTUP_VALIDATE_CONNECTORS: 'false'
+
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_FIELD_STORY_POINTS: ${{ vars.JIRA_FIELD_STORY_POINTS || 'customfield_10016' }}
+          JIRA_FIELD_SPRINT: ${{ vars.JIRA_FIELD_SPRINT || 'customfield_10020' }}
+          JIRA_FIELD_RISK: ${{ vars.JIRA_FIELD_RISK || 'customfield_10015' }}
+
+          SYSTEM_REGISTRY_JSON: ${{ secrets.SYSTEM_REGISTRY_JSON }}
+          SYSTEM_KEYS: ${{ vars.SYSTEM_KEYS || '' }}
+          JIRA_READINESS_JQL: ${{ vars.JIRA_READINESS_JQL || '' }}
+          JIRA_READINESS_EPIC_KEY: ${{ vars.JIRA_READINESS_EPIC_KEY || '' }}
+          JIRA_READINESS_LIMIT: ${{ vars.JIRA_READINESS_LIMIT || '50' }}
+
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          TEAMS_WEBHOOK_URL_DEV: ${{ secrets.TEAMS_WEBHOOK_URL_DEV }}
+          TEAMS_WEBHOOK_URL_UAT: ${{ secrets.TEAMS_WEBHOOK_URL_UAT }}
+          TEAMS_WEBHOOK_URL_PROD: ${{ secrets.TEAMS_WEBHOOK_URL_PROD }}
+          TEAMS_JIRA_READINESS_ENV: ${{ vars.TEAMS_JIRA_READINESS_ENV || 'UAT' }}
+          TEAMS_JIRA_READINESS_TITLE: ${{ vars.TEAMS_JIRA_READINESS_TITLE || 'Jira Release Readiness Update' }}
+
+          ENABLE_DUPLICATE_POST_GUARD: ${{ vars.ENABLE_DUPLICATE_POST_GUARD || 'true' }}
+          DUPLICATE_POST_WINDOW_MINUTES: ${{ vars.DUPLICATE_POST_WINDOW_MINUTES || '180' }}

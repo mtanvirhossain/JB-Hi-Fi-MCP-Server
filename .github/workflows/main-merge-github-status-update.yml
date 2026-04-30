@@ -1,0 +1,57 @@
+name: Main Merge GitHub Status Update
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  post-github-merge-status:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Post GitHub merge status to Teams
+        run: npm run automation:post-github-merge-status
+        env:
+          NODE_ENV: production
+          ENABLE_WRITE_ACTIONS: 'true'
+          ALLOWED_HOSTS: ${{ secrets.ALLOWED_HOSTS }}
+          ALLOW_INSECURE_HTTP: 'false'
+          HTTP_TIMEOUT_MS: '15000'
+          HTTP_RETRY_COUNT: '2'
+          HTTP_RETRY_BASE_MS: '250'
+          CACHE_TTL_MS: '30000'
+          MAX_ITEMS_PER_REQUEST: '100'
+          ALLOW_BROAD_QUERIES: 'false'
+          STARTUP_VALIDATE_CONNECTORS: 'false'
+
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN_MERGE_STATUS || secrets.GITHUB_TOKEN }}
+          SYSTEM_REGISTRY_JSON: ${{ secrets.SYSTEM_REGISTRY_JSON }}
+          SYSTEM_KEYS: ${{ vars.SYSTEM_KEYS || '' }}
+          GITHUB_OWNER: ${{ vars.GITHUB_OWNER || '' }}
+          GITHUB_REPO: ${{ vars.GITHUB_REPO || '' }}
+          GITHUB_STATUS_BRANCH: ${{ vars.GITHUB_STATUS_BRANCH || 'main' }}
+          GITHUB_STATUS_LIMIT: ${{ vars.GITHUB_STATUS_LIMIT || '5' }}
+
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          TEAMS_WEBHOOK_URL_DEV: ${{ secrets.TEAMS_WEBHOOK_URL_DEV }}
+          TEAMS_WEBHOOK_URL_UAT: ${{ secrets.TEAMS_WEBHOOK_URL_UAT }}
+          TEAMS_WEBHOOK_URL_PROD: ${{ secrets.TEAMS_WEBHOOK_URL_PROD }}
+          TEAMS_GITHUB_STATUS_ENV: ${{ vars.TEAMS_GITHUB_STATUS_ENV || 'DEV' }}
+          TEAMS_GITHUB_STATUS_TITLE: ${{ vars.TEAMS_GITHUB_STATUS_TITLE || 'Main Merge GitHub Status Update' }}
+
+          ENABLE_DUPLICATE_POST_GUARD: ${{ vars.ENABLE_DUPLICATE_POST_GUARD || 'true' }}
+          DUPLICATE_POST_WINDOW_MINUTES: ${{ vars.DUPLICATE_POST_WINDOW_MINUTES || '180' }}
